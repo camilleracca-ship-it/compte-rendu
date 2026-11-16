@@ -25,9 +25,24 @@ uploaded_file = st.file_uploader("Votre fichier (CSV)", type=["csv"])
 if uploaded_file is None:
     st.stop()
 
-df = pd.read_csv(uploaded_file)
+df = pd.read_csv(
+    uploaded_file,
+    sep=None,
+    engine="python",
+    encoding="utf-8-sig",
+    dtype={"ID_PATIENT": str}
+)
 
-df["ID_PATIENT"] = df["ID_PATIENT"].astype(str).str.strip()
+# Supprimer les espaces autour des noms de colonnes
+df.columns = df.columns.str.strip()
+
+# Vérifier que la colonne attendue existe
+if "ID_PATIENT" not in df.columns:
+    st.error("La colonne ID_PATIENT est introuvable dans le CSV.")
+    st.write("Colonnes détectées :", df.columns.tolist())
+    st.stop()
+
+df["ID_PATIENT"] = df["ID_PATIENT"].str.strip()
 
 for id_patient, df_patient in df.groupby("ID_PATIENT"):
     serie = str(df_patient.iloc[0]["SERIE_ANALYSE"]).strip()
